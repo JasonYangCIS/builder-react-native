@@ -1,7 +1,7 @@
 import { isEditing, isPreviewing, subscribeToEditor } from '@builder.io/sdk-react-native';
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { formatDate } from '@/components/ArticleCard';
 import { ImageOverlay } from '@/components/ImageOverlay';
@@ -11,7 +11,11 @@ import { colors } from '@/lib/theme';
 // Renders one `blog-article` entry. This is the screen the model's Preview URL points at
 // (/blog/preview): in the Visual Editor the entry comes from the editor via the preview
 // query params, and `subscribeToEditor` streams unsaved field edits into `article` live.
+// `hero.aspectRatio` 'auto': 4:3 on phones, 16:9 on wider screens (tablet / desktop web).
+const MOBILE_MAX_WIDTH = 768;
+
 export function ArticleScreen({ handle }: { handle: string }) {
+  const { width } = useWindowDimensions();
   const [state, setState] = useState<{ handle: string; article: BlogArticle | null } | null>(null);
 
   useEffect(() => {
@@ -50,23 +54,33 @@ export function ArticleScreen({ handle }: { handle: string }) {
     );
   }
 
+  const hero = article.hero;
+  const heroAspectRatio =
+    hero?.aspectRatio === '4:3'
+      ? 4 / 3
+      : hero?.aspectRatio === '16:9'
+        ? 16 / 9
+        : width < MOBILE_MAX_WIDTH
+          ? 4 / 3
+          : 16 / 9;
   const paragraphs = (article.body ?? '').split(/\n{2,}/).filter(Boolean);
   return (
     <ScrollView style={{ flex: 1 }}>
-      {article.heroImage ? (
+      {hero?.image ? (
         <ImageOverlay
-          image={article.heroImage}
-          alt={article.title}
+          image={hero.image}
+          alt={hero.alt}
           title={article.title}
           subtitle={article.summary}
-          position={article.heroTextPosition}
+          position={hero.textPosition}
+          aspectRatio={heroAspectRatio}
         />
       ) : null}
       <View style={{ padding: 20 }}>
         <Link href="/blog" style={{ color: colors.primary, fontWeight: '600', marginBottom: 12 }}>
           ← All articles
         </Link>
-        {article.heroImage ? null : (
+        {hero?.image ? null : (
           <Text style={{ fontSize: 28, fontWeight: '800', color: colors.text }}>{article.title}</Text>
         )}
         <Text style={{ marginTop: 4, marginBottom: 16, color: colors.muted }}>

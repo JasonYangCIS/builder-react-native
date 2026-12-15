@@ -71,6 +71,14 @@ export async function fetchNavPages(): Promise<NavPage[]> {
 
 export const ARTICLE_MODEL = 'blog-article';
 
+export interface BlogHero {
+  image?: string;
+  alt?: string;
+  textPosition?: OverlayPosition;
+  // 'auto' = 4:3 on phones, 16:9 on wider screens.
+  aspectRatio?: 'auto' | '4:3' | '16:9';
+}
+
 export interface BlogArticle {
   id: string;
   title: string;
@@ -78,8 +86,7 @@ export interface BlogArticle {
   author?: string;
   publishedDate?: number;
   summary?: string;
-  heroImage?: string;
-  heroTextPosition?: OverlayPosition;
+  hero?: BlogHero;
   body?: string;
 }
 

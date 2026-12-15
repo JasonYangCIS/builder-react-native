@@ -21,9 +21,9 @@ export function ArticleCard({ article }: { article: BlogArticle }) {
           borderWidth: 1,
           borderColor: colors.surface,
         }}>
-        {article.heroImage ? (
+        {article.hero?.image ? (
           <Image
-            source={{ uri: article.heroImage }}
+            source={{ uri: article.hero.image }}
             style={{ width: '100%', height: 160 }}
             resizeMode="cover"
           />
