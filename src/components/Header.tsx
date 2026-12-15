@@ -7,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchNavPages, type NavPage } from '@/lib/builder';
 import { colors } from '@/lib/theme';
 
+// Routes that exist in the app itself (not as Builder `page` entries).
+const APP_LINKS: NavPage[] = [{ title: 'Blog', url: '/blog' }];
+
 export function Header() {
   const { top } = useSafeAreaInsets();
   const [pages, setPages] = useState<NavPage[]>([]);
@@ -26,9 +29,9 @@ export function Header() {
         backgroundColor: colors.primary,
       }}>
       <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800' }}>Builder RN Demo</Text>
-      {pages.length > 1 ? (
+      {pages.length + APP_LINKS.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
-          {pages.map((page) => (
+          {[...pages, ...APP_LINKS].map((page) => (
             <Link
               key={page.url}
               href={page.url as any}

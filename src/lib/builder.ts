@@ -1,7 +1,13 @@
 import 'react-native-url-polyfill/auto';
 import 'regenerator-runtime/runtime';
 
-import { fetchEntries, fetchOneEntry, type BuilderContent } from '@builder.io/sdk-react-native';
+import {
+  fetchEntries,
+  fetchOneEntry,
+  getBuilderSearchParams,
+  type BuilderContent,
+} from '@builder.io/sdk-react-native';
+import { Platform } from 'react-native';
 
 // Builder public API key: safe to commit (it only allows reading published content and is
 // shipped in every client bundle anyway). Override with EXPO_PUBLIC_BUILDER_API_KEY if needed.
@@ -55,4 +61,66 @@ export async function fetchNavPages(): Promise<NavPage[]> {
     .map((e: any) => ({ title: e.data?.title || e.name, url: e.data?.url as string }))
     .filter((p) => typeof p.url === 'string' && p.url.startsWith('/'))
     .sort((a, b) => a.url.length - b.url.length);
+}
+
+// ---------------------------------------------------------------------------
+// `blog-article` data model (https://www.builder.io/c/docs/previewing-data-models)
+// ---------------------------------------------------------------------------
+
+export const ARTICLE_MODEL = 'blog-article';
+
+export interface BlogArticle {
+  id: string;
+  title: string;
+  handle: string;
+  author?: string;
+  publishedDate?: number;
+  summary?: string;
+  heroImage?: string;
+  body?: string;
+}
+
+export function toArticle(entry: any): BlogArticle | null {
+  if (!entry?.data) return null;
+  return { ...entry.data, id: entry.id };
+}
+
+// While the Visual Editor previews a data entry, it loads our preview URL with
+// `builder.preview` / `builder.overrides.*` query params. Forwarding them makes the Content
+// API return the entry being edited (even unpublished) instead of the published one.
+function previewOptions() {
+  return Platform.OS === 'web'
+    ? getBuilderSearchParams(new URLSearchParams(window.location.search))
+    : undefined;
+}
+
+export async function fetchArticle(handle: string): Promise<BlogArticle | null> {
+  const entry = await fetchOneEntry({
+    model: ARTICLE_MODEL,
+    apiKey: BUILDER_API_KEY,
+    query: { 'data.handle': handle },
+    options: previewOptions(),
+  });
+  return toArticle(entry);
+}
+
+export async function fetchArticleById(id: string): Promise<BlogArticle | null> {
+  const entry = await fetchOneEntry({
+    model: ARTICLE_MODEL,
+    apiKey: BUILDER_API_KEY,
+    query: { id },
+    options: previewOptions(),
+  });
+  return toArticle(entry);
+}
+
+export async function fetchArticles(limit = 20): Promise<BlogArticle[]> {
+  const entries = await fetchEntries({
+    model: ARTICLE_MODEL,
+    apiKey: BUILDER_API_KEY,
+    limit,
+    sort: { 'data.publishedDate': -1 },
+    options: { noTargeting: true },
+  });
+  return (entries ?? []).map(toArticle).filter((a): a is BlogArticle => !!a);
 }

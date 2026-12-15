@@ -1,5 +1,7 @@
 import type { RegisteredComponent } from '@builder.io/sdk-react-native';
 
+import { ArticleList } from '@/components/ArticleList';
+import { FeaturedArticle } from '@/components/FeaturedArticle';
 import { Hero } from '@/components/Hero';
 import { ProductCard } from '@/components/ProductCard';
 import { Testimonial } from '@/components/Testimonial';
@@ -35,5 +37,18 @@ export const customComponents: RegisteredComponent[] = [
       { name: 'author', type: 'text', defaultValue: 'Jane Doe' },
       { name: 'role', type: 'text', defaultValue: 'CTO, Acme' },
     ],
+  },
+  {
+    component: ArticleList,
+    name: 'Article List',
+    inputs: [
+      { name: 'heading', type: 'text', defaultValue: 'Latest articles' },
+      { name: 'limit', type: 'number', defaultValue: 3 },
+    ],
+  },
+  {
+    component: FeaturedArticle,
+    name: 'Featured Article',
+    inputs: [{ name: 'article', type: 'reference', model: 'blog-article' }],
   },
 ];
