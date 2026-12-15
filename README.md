@@ -1,18 +1,54 @@
 # builder-react-native
 
-Expo (SDK 52) + Expo Router app that renders content from [Builder.io](https://www.builder.io) using `@builder.io/sdk-react-native` (Gen 2).
+Expo (SDK 58) + Expo Router app that renders content from [Builder.io](https://www.builder.io) using `@builder.io/sdk-react-native` (Gen 2).
+
+| Package | Version |
+| --- | --- |
+| `expo` | ~58.1.3 |
+| `expo-router` | ~58.1.0 |
+| `react` / `react-dom` | 19.3.0 |
+| `react-native` | 0.88.2 |
+| `@builder.io/sdk-react-native` | ^5.4.14 (patched, see Notes) |
+| `typescript` | ~6.0.3 |
+| Node | 22 (`.nvmrc`) |
 
 ## Setup
-1. `npm install`
-2. `npx expo start` (the public Builder API key is committed in `src/lib/builder.ts`; override via `.env`, see `.env.example`)
+1. `npm install` (runs `patch-package` via `postinstall`)
+2. `npx expo start`
+
+The public Builder API key is committed in `src/lib/builder.ts` (it only reads published content). Override it, or the page model name, via `.env`; see `.env.example`.
+
+Other scripts: `npm run lint`, `npm run typecheck`, `npm run web`.
 
 ## Layout
-- `src/app/` – Expo Router routes (`index.tsx` fetches and renders a Builder `page` entry for `/`)
-- `src/lib/builder.ts` – polyfills + fetch helper (imported once in `_layout.tsx`)
+- `src/app/` – Expo Router routes
+  - `index.tsx` – renders the Builder `page` entry for `/`
+  - `[...slug].tsx` – catch-all: any other path (e.g. `/about`) renders the `page` entry with that URL
+  - `blog/index.tsx` – list of `blog-article` entries
+  - `blog/[handle].tsx` – one `blog-article`; `/blog/preview` is the data model's preview URL
+- `src/lib/builder.ts` – polyfills, Builder API key/model, and fetch helpers for pages and blog articles (imported once in `_layout.tsx`)
 - `src/lib/custom-components.ts` – components registered for the Visual Editor
-- `src/components/` – your RN components
+- `src/components/` – RN components (`Hero`, `ProductCard`, `Testimonial`, `ArticleList`, `FeaturedArticle`, plus `BuilderPage`, `ArticleScreen`, header/footer)
+
+## Builder models
+- **`page`** – visual pages, routed by their `urlPath` targeting. The header menu is built from published `page` entries, plus a static Blog link.
+- **`blog-article`** (data model) – fields: `title`, `handle` (required), `author`, `publishedDate`, `summary`, `heroImage`, `body`. Entries render at `/blog/<handle>`.
+
+### Previewing the `blog-article` data model
+A data model has no route of its own, so its **Preview URL** points at `/blog/preview` in the running app (currently `https://jasonyangcis.github.io/builder-react-native/blog/preview`). Opening an entry in the Visual Editor loads that screen with Builder's preview query params; `ArticleScreen` forwards them to the Content API (so unpublished entries load) and uses `subscribeToEditor` so edits appear live without publishing.
+
+To preview against a local server, temporarily set the model's Preview URL (or use Developer Options' "Override preview URL host") to `http://localhost:8081/blog/preview`. See [Previewing data models](https://www.builder.io/c/docs/previewing-data-models).
+
+### Custom components
+- **Article List** – latest `blog-article` entries (`heading`, `limit` inputs).
+- **Featured Article** – renders one entry chosen with a `reference` input.
+
+## Deploy
+Pushes to `main` build the web export (`expo export --platform web`) and deploy it to GitHub Pages (`.github/workflows/deploy-web.yml`) under the `/builder-react-native` base path.
 
 ## Notes
-- Builder's RN SDK requires React 18, so Expo is pinned to SDK 52. Upgrading Expo to a React 19 SDK needs a newer Builder SDK.
+- The SDK supports React 18 and 19 (`peerDependencies`), which is why Expo SDK 58 / React 19 works.
+- `patches/@builder.io+sdk-react-native+5.4.14.patch` swaps the SDK's block `FlatList` for a plain `View` so blocks can live inside our single `ScrollView`. Re-check or regenerate it when bumping the SDK.
+- `.npmrc` sets `legacy-peer-deps=true`.
 - Not yet supported in the RN SDK: animations, video/embed/form blocks, SSR/SSG.
-- To preview in the Visual Editor, set the model's preview URL to your running app.
+- In the Visual Editor, the header menu is hidden so clicks don't navigate the preview away.
