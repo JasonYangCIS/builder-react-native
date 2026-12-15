@@ -9,24 +9,25 @@ import { customComponents } from '@/lib/custom-components';
 // Visual Editor: while editing/previewing, the SDK receives the entry from the editor,
 // so we render <Content> even when nothing is published at this path yet.
 export function BuilderPage({ path }: { path: string }) {
-  const [content, setContent] = useState<BuilderContent | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Result is keyed by path so "loading" is derived rather than set inside the effect.
+  const [result, setResult] = useState<{
+    path: string;
+    content: BuilderContent | null;
+    error: string | null;
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
     fetchPage(path)
-      .then((entry) => !cancelled && setContent(entry))
-      .catch((e) => !cancelled && setError(String(e)))
-      .finally(() => !cancelled && setLoading(false));
+      .then((content) => !cancelled && setResult({ path, content, error: null }))
+      .catch((e) => !cancelled && setResult({ path, content: null, error: String(e) }));
     return () => {
       cancelled = true;
     };
   }, [path]);
 
-  if (loading) return <ActivityIndicator style={{ flex: 1 }} />;
+  if (!result || result.path !== path) return <ActivityIndicator style={{ flex: 1 }} />;
+  const { content, error } = result;
   if (error) return <Message text={error} />;
   if (!content && !isEditing() && !isPreviewing()) {
     return <Message text={`No Builder "${BUILDER_MODEL}" entry found for "${path}".`} />;
