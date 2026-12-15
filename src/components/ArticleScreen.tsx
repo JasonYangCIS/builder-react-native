@@ -13,6 +13,7 @@ import { colors } from '@/lib/theme';
 // query params, and `subscribeToEditor` streams unsaved field edits into `article` live.
 // `hero.aspectRatio` 'auto': 4:3 on phones, 16:9 on wider screens (tablet / desktop web).
 const MOBILE_MAX_WIDTH = 768;
+const FIXED_RATIOS: Record<string, number> = { '4:3': 4 / 3, '16:9': 16 / 9, '9:16': 9 / 16 };
 
 export function ArticleScreen({ handle }: { handle: string }) {
   const { width } = useWindowDimensions();
@@ -56,13 +57,7 @@ export function ArticleScreen({ handle }: { handle: string }) {
 
   const hero = article.hero;
   const heroAspectRatio =
-    hero?.aspectRatio === '4:3'
-      ? 4 / 3
-      : hero?.aspectRatio === '16:9'
-        ? 16 / 9
-        : width < MOBILE_MAX_WIDTH
-          ? 4 / 3
-          : 16 / 9;
+    (hero?.aspectRatio && FIXED_RATIOS[hero.aspectRatio]) || (width < MOBILE_MAX_WIDTH ? 4 / 3 : 16 / 9);
   const paragraphs = (article.body ?? '').split(/\n{2,}/).filter(Boolean);
   return (
     <ScrollView style={{ flex: 1 }}>

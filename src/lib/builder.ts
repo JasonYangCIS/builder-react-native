@@ -76,7 +76,7 @@ export interface BlogHero {
   alt?: string;
   textPosition?: OverlayPosition;
   // 'auto' = 4:3 on phones, 16:9 on wider screens.
-  aspectRatio?: 'auto' | '4:3' | '16:9';
+  aspectRatio?: 'auto' | '4:3' | '16:9' | '9:16';
 }
 
 export interface BlogArticle {

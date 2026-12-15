@@ -32,7 +32,7 @@ Other scripts: `npm run lint`, `npm run typecheck`, `npm run web`.
 
 ## Builder models
 - **`page`** – visual pages, routed by their `urlPath` targeting. The header menu is built from published `page` entries, plus a static Blog link.
-- **`blog-article`** (data model) – fields: `title`, `handle` (required), `author`, `publishedDate`, `summary`, `body`, and a `hero` object (`image`, `alt`, `textPosition` on a 3x3 rule-of-thirds grid, `aspectRatio`: `auto` = 4:3 on phones / 16:9 wider, `4:3`, or `16:9`). The hero renders with the **Image Overlay** component. Entries render at `/blog/<handle>`.
+- **`blog-article`** (data model) – fields: `title`, `handle` (required), `author`, `publishedDate`, `summary`, `body`, and a `hero` object (`image`, `alt`, `textPosition` on a 3x3 rule-of-thirds grid, `aspectRatio`: `auto` = 4:3 on phones / 16:9 wider, `4:3`, `16:9`, or `9:16`). The hero renders with the **Image Overlay** component. Entries render at `/blog/<handle>`.
 
 ### Previewing the `blog-article` data model
 A data model has no route of its own, so its **Preview URL** points at `/blog/preview` in the running app (currently `https://jasonyangcis.github.io/builder-react-native/blog/preview`). Opening an entry in the Visual Editor loads that screen with Builder's preview query params; `ArticleScreen` forwards them to the Content API (so unpublished entries load) and uses `subscribeToEditor` so edits appear live without publishing.
