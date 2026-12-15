@@ -1,9 +1,10 @@
 import { isEditing, isPreviewing, subscribeToEditor } from '@builder.io/sdk-react-native';
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { formatDate } from '@/components/ArticleCard';
+import { ImageOverlay } from '@/components/ImageOverlay';
 import { ARTICLE_MODEL, BUILDER_API_KEY, fetchArticle, toArticle, type BlogArticle } from '@/lib/builder';
 import { colors } from '@/lib/theme';
 
@@ -53,13 +54,21 @@ export function ArticleScreen({ handle }: { handle: string }) {
   return (
     <ScrollView style={{ flex: 1 }}>
       {article.heroImage ? (
-        <Image source={{ uri: article.heroImage }} style={{ width: '100%', height: 220 }} resizeMode="cover" />
+        <ImageOverlay
+          image={article.heroImage}
+          alt={article.title}
+          title={article.title}
+          subtitle={article.summary}
+          position={article.heroTextPosition}
+        />
       ) : null}
       <View style={{ padding: 20 }}>
         <Link href="/blog" style={{ color: colors.primary, fontWeight: '600', marginBottom: 12 }}>
           ← All articles
         </Link>
-        <Text style={{ fontSize: 28, fontWeight: '800', color: colors.text }}>{article.title}</Text>
+        {article.heroImage ? null : (
+          <Text style={{ fontSize: 28, fontWeight: '800', color: colors.text }}>{article.title}</Text>
+        )}
         <Text style={{ marginTop: 4, marginBottom: 16, color: colors.muted }}>
           {[article.author, formatDate(article.publishedDate)].filter(Boolean).join(' · ')}
         </Text>

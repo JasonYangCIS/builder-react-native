@@ -9,6 +9,8 @@ import {
 } from '@builder.io/sdk-react-native';
 import { Platform } from 'react-native';
 
+import type { OverlayPosition } from '@/components/ImageOverlay';
+
 // Builder public API key: safe to commit (it only allows reading published content and is
 // shipped in every client bundle anyway). Override with EXPO_PUBLIC_BUILDER_API_KEY if needed.
 export const BUILDER_API_KEY =
@@ -77,6 +79,7 @@ export interface BlogArticle {
   publishedDate?: number;
   summary?: string;
   heroImage?: string;
+  heroTextPosition?: OverlayPosition;
   body?: string;
 }
 
